@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PsicoRed — Citas</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="theme.js"></script>
+</head>
+<body>
+  <header class="header">
+        <div class="logo-container">
+            <img src="logo.jpg" alt="PsicoRed Logo" class="logo">
+            <h1 class="titulo">PsicoRed</h1>
+        </div>
+
+        <nav class="nav">
+            <a href="index.html">Inicio</a>
+            <a href="actividades.html">Actividades</a>
+            <a href="calendario.html">Calendario</a>
+            <a href="citas.html">Citas</a>
+            <a href="chat.html">Chat IA</a>
+            <a href="login.html" class="btn">Iniciar Sesión</a>
+        </nav>
+    </header>
+
+  <main class="content">
+    <h1>Gestión de Citas</h1>
+    <p>Reserva, busca o cancela tus citas fácilmente.</p>
+
+    <section class="citas-container">
+      <!-- Formulario para crear cita -->
+      <div class="form-card">
+        <h2>Registrar nueva cita</h2>
+        <form id="formCita">
+          <label>Nombre del estudiante</label>
+          <input type="text" id="nombre" required placeholder="Ej. Juan Pérez" />
+
+          <label>Fecha</label>
+          <input type="date" id="fecha" required />
+
+          <label>Hora</label>
+          <input type="time" id="hora" required />
+
+          <label>Motivo de la cita</label>
+          <textarea id="motivo" rows="3" placeholder="Ej. Ansiedad, estrés, etc." required></textarea>
+
+          <button type="submit" class="btn">Guardar Cita</button>
+        </form>
+      </div>
+
+      <!-- Buscador -->
+      <div class="form-card">
+        <h2>Buscar cita</h2>
+        <input type="text" id="buscar" placeholder="Ingresa nombre o código de cita" />
+      </div>
+
+      <!-- Lista de citas registradas -->
+      <div class="lista-card">
+        <h2>Citas Registradas</h2>
+        <ul id="listaCitas" class="list"></ul>
+      </div>
+    </section>
+  </main>
+  <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+
+  <script src="citas.js"></script>
+</body>
+</html>

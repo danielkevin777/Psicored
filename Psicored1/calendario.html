@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario - PsicoRed</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="theme.js"></script>
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo-container">
+            <img src="logo.jpg" class="logo">
+            <h1 class="titulo">PsicoRed</h1>
+        </div>
+
+        <nav class="nav">
+            <a href="index.html">Inicio</a>
+            <a href="actividades.html">Actividades</a>
+            <a href="calendario.html">Calendario</a>
+            <a href="citas.html">Citas</a>
+            <a href="chat.html">Chat IA</a>
+        </nav>
+    </header>
+
+    <div class="container">
+
+        <h2>Calendario de Actividades</h2>
+        <p>Consulta tus eventos, recordatorios y actividades programadas.</p>
+
+        <div class="calendar-layout">
+
+            <!-- Calendario mensual pequeño -->
+            <div class="calendar-sidebar">
+                <h3 class="month-title">Noviembre 2025</h3>
+
+                <div class="mini-calendar">
+                    <div>L</div><div>M</div><div>M</div><div>J</div><div>V</div><div>S</div><div>D</div>
+                    <!-- filas ficticias (puedes llenar dinámicamente luego) -->
+                    <div></div><div></div><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div>
+                    <div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div>
+                    <div>13</div><div>14</div><div>15</div><div>16</div><div>17</div><div>18</div><div>19</div>
+                    <div>20</div><div>21</div><div>22</div><div>23</div><div>24</div><div>25</div><div>26</div>
+                    <div>27</div><div>28</div><div>29</div><div>30</div><div></div><div></div><div></div>
+                </div>
+            </div>
+
+            <!-- Calendario grande -->
+            <div class="calendar-big">
+                <div class="calendar-header">
+                    <button class="btn">❮</button>
+                    <h3 class="calendar-big-title">Noviembre 2025</h3>
+                    <button class="btn">❯</button>
+                </div>
+
+                <div class="calendar-grid">
+                    <div class="day-name">Lun</div>
+                    <div class="day-name">Mar</div>
+                    <div class="day-name">Mié</div>
+                    <div class="day-name">Jue</div>
+                    <div class="day-name">Vie</div>
+                    <div class="day-name">Sáb</div>
+                    <div class="day-name">Dom</div>
+
+                    <!-- Días (versión más espaciosa) -->
+                    <!-- Puedes llenarlo con JS después -->
+                    <div class="day-box">1</div>
+                    <div class="day-box tarea">2</div>
+                    <div class="day-box">3</div>
+                    <div class="day-box">4</div>
+                    <div class="day-box cita">5</div>
+                    <div class="day-box">6</div>
+                    <div class="day-box">7</div>
+                    <!-- ... (continúa según necesites) -->
+                </div>
+            </div>
+
+            <!-- Panel de eventos -->
+            <div class="event-panel">
+                <h3>Eventos del día</h3>
+
+                <div class="event-card">
+                    <strong>Actividad:</strong> Ejercicio de respiración  
+                    <br><small>10:00 AM</small>
+                </div>
+
+                <div class="event-card">
+                    <strong>Cita:</strong> Consulta psicológica  
+                    <br><small>3:00 PM</small>
+                </div>
+
+                <div class="event-card empty">
+                    Selecciona un día para ver sus actividades.
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+
+</body>
+</html>

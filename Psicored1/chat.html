@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PsicoRed — Chat IA</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="theme.js"></script>
+  <style>
+    /* Pequeños ajustes específicos para la página de chat */
+    .chat-page{max-width:1100px;margin:24px auto;padding:0 16px}
+    .chat-hero{display:flex;gap:20px;align-items:center;justify-content:space-between}
+    .chat-meta{display:flex;gap:8px;align-items:center}
+    .bot-config{background:var(--card);padding:12px;border-radius:10px;box-shadow:0 6px 18px rgba(23,20,60,.04)}
+    .chat-area{display:flex;gap:12px;margin-top:16px}
+    .chat-wrap{flex:1;display:flex;flex-direction:column;height:520px;background:var(--card);padding:12px;border-radius:12px}
+    .sidebar-tools{width:300px}
+    .conv-item{padding:10px;border-radius:10px;margin-bottom:8px;background:#f7f8ff}
+    .chat-window{flex:1;overflow:auto;padding:8px}
+    .chat-input{display:flex;gap:8px;margin-top:8px}
+  </style>
+</head>
+<body>
+  <header class="header">
+        <div class="logo-container">
+            <img src="logo.jpg" alt="PsicoRed Logo" class="logo">
+            <h1 class="titulo">PsicoRed</h1>
+        </div>
+
+        <nav class="nav">
+            <a href="index.html">Inicio</a>
+            <a href="actividades.html">Actividades</a>
+            <a href="calendario.html">Calendario</a>
+            <a href="citas.html">Citas</a>
+            <a href="chat.html">Chat IA</a>
+            <a href="login.html" class="btn">Iniciar Sesión</a>
+        </nav>
+    </header>
+
+  <main class="chat-page">
+    <div class="chat-hero">
+      <div>
+        <h1>Chat con IA</h1>
+        <p>Habla con el asistente virtual de PsicoRed. Aquí puedes configurar la personalidad del bot y exportar tus conversaciones.</p>
+      </div>
+      <div class="chat-meta">
+        <div class="bot-config">
+          <label>Nombre del bot</label>
+          <input id="botName" placeholder="PsicoRed" />
+          <label>Personalidad / Instrucciones</label>
+          <input id="botPersona" placeholder="Sé empático, breve y ofrece ejercicios." />
+        </div>
+        <div>
+          <button id="exportBtn" class="btn">Exportar</button>
+          <button id="clearBtn" class="btn ghost">Limpiar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-area">
+      <div class="chat-wrap">
+        <div id="chatWindow" class="chat-window" aria-live="polite"></div>
+
+        <form id="chatForm" class="chat-input" autocomplete="off">
+          <input id="chatInput" placeholder="Escribe tu mensaje..." />
+          <button class="btn">Enviar</button>
+        </form>
+      </div>
+
+      <aside class="sidebar-tools">
+        <div class="bot-config" style="margin-bottom:12px">
+          <h3>Conversaciones guardadas</h3>
+          <div id="conversationsList"></div>
+        </div>
+
+        <div class="bot-config">
+          <h3>Accesos rápidos</h3>
+          <button class="btn small" data-quick="respiracion">Ejercicio respiración</button>
+          <button class="btn small" data-quick="pausa">Pausa activa 5m</button>
+          <button class="btn small" data-quick="estudio">Técnicas de estudio</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+  // Chat básico local con punto de extensión para conectar a una API real.
+  (function(){
+    const chatWindow = document.getElementById('chatWindow')
+    const chatForm = document.getElementById('chatForm')
+    const chatInput = document.getElementById('chatInput')
+    const exportBtn = document.getElementById('exportBtn')
+    const clearBtn = document.getElementById('clearBtn')
+    const botNameInput = document.getElementById('botName')
+    const botPersonaInput = document.getElementById('botPersona')
+    const convList = document.getElementById('conversationsList')
+
+    let botName = localStorage.getItem('botName') || 'PsicoRed'
+    let botPersona = localStorage.getItem('botPersona') || 'Empático, breve, sugerir ejercicios simples.'
+    botNameInput.value = botName
+    botPersonaInput.value = botPersona
+
+    let history = JSON.parse(localStorage.getItem('chatHistory')) || []
+    let conversations = JSON.parse(localStorage.getItem('conversations')) || []
+
+    function renderHistory(){
+      chatWindow.innerHTML = ''
+      history.forEach(m => appendBubble(m.from, m.text))
+      chatWindow.scrollTop = chatWindow.scrollHeight
+    }
+
+    function appendBubble(from, text){
+      const div = document.createElement('div')
+      div.className = 'chat-bubble ' + (from==='user' ? 'bubble-user' : 'bubble-bot')
+      div.textContent = text
+      chatWindow.appendChild(div)
+      chatWindow.scrollTop = chatWindow.scrollHeight
+    }
+
+    function saveHistory(){ localStorage.setItem('chatHistory', JSON.stringify(history)) }
+
+    // simple local bot (fallback). Replace by async handler using window.__PsicoRed.aiHandler
+    async function getBotReply(message){
+      // If a custom AI handler is set, use it
+      if(window.__PsicoRed && window.__PsicoRed.aiHandler){
+        try {
+          const reply = await window.__PsicoRed.aiHandler(message, {botName, botPersona, history})
+          return reply
+        } catch(e){ console.error('AI handler error',e) }
+      }
+
+      // fallback rules
+      const txt = message.toLowerCase()
+      if(txt.includes('hola')||txt.includes('buenos')) return `${botName}: Hola, ¿cómo te sientes hoy?`
+      if(txt.includes('triste')||txt.includes('deprim')) return `${botName}: Siento que te sientas así. ¿Quieres un ejercicio de respiración corto?`
+      if(txt.includes('respira')||txt.includes('respir')) return `${botName}: Inhala 4s, mantén 4s, exhala 6s. Repite 4 veces.`
+      if(txt.includes('estoy bien')||txt.includes('gracias')) return `${botName}: Me alegra escuchar eso. Aquí estoy si necesitas algo.`
+      return `${botName}: Gracias por contarme. Cuéntame más o escribe "ayuda" para ver opciones.`
+    }
+
+    chatForm.addEventListener('submit', async (e)=>{
+      e.preventDefault(); const text = chatInput.value.trim(); if(!text) return
+      history.push({from:'user', text, time:Date.now()}); appendBubble('user',text); saveHistory(); chatInput.value=''
+
+      // show typing
+      const typing = document.createElement('div'); typing.className='chat-bubble bubble-bot'; typing.textContent='Escribiendo...'; typing.setAttribute('data-temp','true'); chatWindow.appendChild(typing); chatWindow.scrollTop = chatWindow.scrollHeight
+
+      const reply = await getBotReply(text)
+      typing.remove()
+      history.push({from:'bot', text:reply, time:Date.now()}); appendBubble('bot',reply); saveHistory()
+    })
+
+    // quick buttons
+    document.querySelectorAll('[data-quick]').forEach(b=>b.addEventListener('click', ()=>{
+      const cmd = b.dataset.quick
+      if(cmd==='respiracion') chatInput.value='Quiero un ejercicio de respiración'
+      if(cmd==='pausa') chatInput.value='Dame una pausa activa de 5 minutos'
+      if(cmd==='estudio') chatInput.value='Consejos para concentrarme en el estudio'
+      chatInput.focus()
+    }))
+
+    // export
+    exportBtn.addEventListener('click', ()=>{
+      const text = history.map(h=>`[${new Date(h.time).toLocaleString()}] ${h.from.toUpperCase()}: ${h.text}`).join('\n')
+      const blob = new Blob([text], {type:'text/plain'})
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a'); a.href = url; a.download = 'conversacion_psicored.txt'; a.click(); URL.revokeObjectURL(url)
+    })
+
+    // clear
+    clearBtn.addEventListener('click', ()=>{ if(!confirm('¿Borrar la conversación actual?')) return; history=[]; saveHistory(); renderHistory() })
+
+    // bot config
+    botNameInput.addEventListener('change', ()=>{ botName = botNameInput.value || 'PsicoRed'; localStorage.setItem('botName',botName) })
+    botPersonaInput.addEventListener('change', ()=>{ botPersona = botPersonaInput.value || ''; localStorage.setItem('botPersona',botPersona) })
+
+    // conversations (save current as named)
+    function renderConversations(){ convList.innerHTML=''
+      conversations.forEach((c,idx)=>{
+        const div = document.createElement('div'); div.className='conv-item'
+        div.innerHTML = `<strong>${c.title}</strong> <div style="font-size:12px">${new Date(c.time).toLocaleString()}</div><div style="margin-top:6px"><button class='btn small' data-load='${idx}'>Cargar</button> <button class='btn small ghost' data-del='${idx}'>Borrar</button></div>`
+        convList.appendChild(div)
+      })
+    }
+
+    convList.addEventListener('click', (e)=>{
+      if(e.target.dataset.load){ const idx = Number(e.target.dataset.load); history = conversations[idx].history; saveHistory(); renderHistory() }
+      if(e.target.dataset.del){ const idx = Number(e.target.dataset.del); conversations.splice(idx,1); localStorage.setItem('conversations',JSON.stringify(conversations)); renderConversations() }
+    })
+
+    // Save current conversation as named
+    const saveCurrentBtn = document.createElement('button'); saveCurrentBtn.className='btn'; saveCurrentBtn.textContent='Guardar conversación'; saveCurrentBtn.style.marginTop='8px'
+    saveCurrentBtn.addEventListener('click', ()=>{
+      const title = prompt('Nombre para la conversación:','Conversación ' + (conversations.length+1))
+      if(!title) return
+      conversations.push({title, time:Date.now(), history: [...history]})
+      localStorage.setItem('conversations',JSON.stringify(conversations)); renderConversations(); alert('Conversación guardada')
+    })
+    convList.parentElement.appendChild(saveCurrentBtn)
+
+    // initial render
+    renderHistory(); renderConversations()
+
+    // Expose a helper to integrate a real AI handler
+    window.__PsicoRed = window.__PsicoRed || {}
+    window.__PsicoRed.setAIHandler = function(asyncHandler){ window.__PsicoRed.aiHandler = asyncHandler }
+
+  })()
+  </script>
+  <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+</body>
+</html>
